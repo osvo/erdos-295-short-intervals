@@ -1,0 +1,817 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=23mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.91]{sourcesanspro}
+\usepackage{microtype,booktabs,xcolor,enumitem,fancyhdr}
+\definecolor{ink}{HTML}{17334B}
+\definecolor{sea}{HTML}{09645D}
+\usepackage[unicode,colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+  pdftitle={The third admissible length in Erdos problem 295},
+  pdfauthor={Juan Camilo Osorio Oviedo}]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}J. C. Osorio Oviedo}
+\fancyhead[R]{\small\sffamily\color{ink}The third admissible length in Erd\H{o}s problem 295}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1pt}
+\setlength{\emergencystretch}{1.7em}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\e}{\mathrm e}
+\newcommand{\ee}[1]{\mathrm e^{2\pi i #1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\htd}{\mathcal H}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\step}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{sea}#1}\enspace}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\clubpenalty=10000 \widowpenalty=10000
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\thispagestyle{plain}
+\begin{center}
+{\large\sffamily\bfseries\color{sea}ADDITIVE NUMBER THEORY \enspace / \enspace ERD\H OS 295}\\[10pt]
+{\LARGE\bfseries\color{ink}The third admissible length in\\[3pt]short Egyptian fractions}\\[9pt]
+{\large Juan Camilo Osorio Oviedo\textsuperscript{*}}\\[3pt]
+{\small 28 December 2026 \enspace$\cdot$\enspace Preprint for review}
+\end{center}
+\noindent\textbf{Abstract.}
+Starting with $1/N$, let $h(N)$ be the number of consecutive unit fractions
+needed to reach or pass one. We show that at most $O(X^{3/7})$ integers
+$N\le X$ admit an exact representation of one by at most $h(N)+2$
+distinct unit fractions with denominators at least $N$. There is no
+upper limit on the denominators. A short-interval sieve gives the exponent.
+It uses bilinear estimates twice, first to control small primes and then
+to remove composites from a Selberg upper bound. A perturbation argument
+of Soriano using a linear form of Yuan and Gao allows us to treat the third
+length. The divergence question remains open.
+\par\smallskip
+\noindent{\footnotesize\textsuperscript{*}The mathematical development and writing were done by OpenAI Codex.
+See \hyperref[credit]{Contributions and AI use}.}
+
+\section{The exceptional set}
+Write $H_j=\sum_{i=1}^j 1/i$, with $H_0=0$, and $s(S)=\sum_{m\in S}1/m$
+for finite sets of positive integers. Put
+\[
+ h(N)=\min\{j:H_{N+j-1}-H_{N-1}\ge1\},\qquad
+ k(N)=\min\{|S|:S\subset[N,\infty)\cap\mathbb Z,\ s(S)=1\}.
+\]
+The largest sum at each length uses consecutive denominators, so $k(N)\ge h(N)$.
+Integral comparison gives $h(N)=(\e-1)N+O(1)$.
+Erd\H os and Graham \cite[p.~35]{EG} ask whether
+$k(N)-(\e-1)N\to+\infty$.
+
+\begin{theorem}\label{main}
+For $X\ge2$,
+\[
+ \#\{N\le X:k(N)\le h(N)+2\}\ll X^{3/7}.
+\]
+The same bound holds for $k(N)-(\e-1)N\le(7-\e)/2$.
+\end{theorem}
+
+In fact, strict convexity on the unit cells centered at the denominators gives
+$1\le H_{N+h-1}-H_{N-1}<\log((N+h-1/2)/(N-1/2))$,
+so $h>(\e-1)(N-1/2)$. This proves the second assertion from the first.
+
+Branch and Codex \cite{Branch} proved an exceptional bound
+$O_\eps(X^{1/2+\eps})$ even for sufficiently small logarithmic excess.
+Davis and Codex \cite{Davis} obtained $O_\theta(X^\theta)$ for $k\le h+1$
+when $\theta>(4-\sqrt7)/3$. Soriano and Codex \cite{Soriano} subsequently
+proved that $k\ge h+2$ eventually. Our estimate includes the next possibility,
+$k=h+2$. It also gives a separation estimate for edited sums with logarithmic
+excess (\cref{sep}). We prove the number-theoretic input first.
+
+\begin{proposition}\label[proposition]{lp}
+Let $t=3/7$, $\beta=4/7+10^{-6}$ and $Y=X^t$.
+Uniformly for $x\asymp X$ and all sufficiently large $X$,
+\[
+ \#\{x<n\le x+Y:\text{some prime }p>X^\beta\text{ divides }n\}\gg Y .
+\]
+The constants may depend on the fixed comparison bounds for $x/X$.
+\end{proposition}
+
+\section{Two estimates for multiples in a short interval}
+Fix a smooth nonnegative function $w$ with compact support in $(0,1)$
+and integral one. For $m\ge1$ set
+\[
+ \nu(m)=\sum_{j\in\mathbb Z}w((mj-x)/Y),\qquad E(m)=\nu(m)-Y/m .
+\]
+Write $n\sim P$ for $P<n\le2P$. In dyadic decompositions we also
+allow the singleton $1$. Define
+\[
+ A=4t-1=5/7,\qquad R(u)=A-u,\qquad a(u)=3(u-t).
+\]
+An inequality between exponents used for a power saving is always taken
+with a fixed positive margin. Changing a dyadic size by a bounded factor
+changes its exponent by $O(1/\log X)$, which we absorb into that margin.
+
+\begin{lemma}\label[lemma]{types}
+Let $r\sim N_0$, $l\sim M$, with $N_0\asymp X^v$,
+$N_0M\asymp X^u$, $t\le u\le\beta$, $0\le v\le u$. A product restriction
+$rl\in J$ for an arbitrary interval $J$ is allowed.
+For coefficients of size $X^{o(1)}$, the following hold for some $\delta>0$
+depending on the margins.
+\begin{align}
+ \sum_{r,l} b_r E(rl)&\ll X^{t-\delta}
+        &&\text{if } v<R(u), \label{I}\\
+ \sum_{r,l} b_r c_l E(rl)&\ll X^{t-\delta}
+        &&\text{if } a(u)<v<R(u). \label{II}
+\end{align}
+In \eqref{I} one may insert $\log l$.
+\end{lemma}
+\begin{proof}
+Write $e(z)=\exp(2\pi i z)$.
+For $h\sim H$, $r\sim N_0$, $l\sim M$, consider the phase
+\[
+ \Phi=\pm T(h/H)(r/N_0)^{-1}(l/M)^{-1},\qquad T=xH/(N_0M)>1.
+\]
+By Robert and Sargos \cite[Theorems 1 and 3]{RS}, with exponents
+$(-1,1,-1)$, we have the following bounds. Both are stated after division
+by $HN_0M$, up to a factor $O_\eps((HN_0M)^\eps)$. The coefficients
+$B(h,r)$ and $C(l)$ have modulus at most one.
+\begin{align}
+ \frac{\left|\sum_{h,r}B(h,r)\sum_l C(l)e(\Phi)\right|}{HN_0M}
+ &\ll_\eps (HN_0M)^\eps
+ \left[\left(\frac{T}{HN_0M^2}\right)^{1/4}
+ +\frac1{(HN_0)^{1/4}}+\frac1{\sqrt M}+\frac1{\sqrt T}\right],
+ \label{rs1}\\
+ \frac{\sum_{h,r}\max_{I\subset(M,2M]}
+      \left|\sum_{l\in I} e(\Phi)\right|}{HN_0M}
+ &\ll_\eps (HN_0M)^\eps
+ \left[\left(\frac{T}{HN_0M^2}\right)^{1/4}
+ +\frac1{\sqrt M}+\frac1T\right].
+ \label{rs3}
+\end{align}
+The maximum is over intervals. The exponent condition in \cite{RS} is
+$\alpha(\alpha-1)\gamma_1\gamma_2\ne0$ for inner exponent $\alpha$
+and outer exponents $\gamma_1,\gamma_2$. The singleton $1$ in an outer
+variable can be replaced by $2$ in $(1,2]$ with a constant rescaling of
+$T$. The inner variable has positive size exponent since $R(u)<u$ here.
+
+By Poisson summation, with $\widehat w(\xi)=\int w(y)e(-\xi y)\,\dd y$,
+\[
+ E(rl)=\frac{Y}{rl}\sum_{h\ne0} e(-hx/(rl))\,\widehat w(hY/(rl)).
+\]
+Rapid decay makes the part $|h|>X^3$ negligible even after summing over
+$r,l$. Split the rest by sign and dyadically. Put $F=X^{u-t}$.
+After extracting $F^{-1}$, the smooth amplitude in the three scaled
+variables $|h|/H,r/N_0,l/M$ has every fixed derivative
+$O_{w,B}((1+H/F)^{-B})$ for arbitrarily large fixed $B$.
+For \eqref{I}, partial summation in $l$ costs this bound up to a logarithm,
+and the interval for $l$ can depend on $r$. We use \eqref{rs3}.
+
+For \eqref{II}, multiply the amplitude by a smooth cutoff equal to one
+on the dyadic box, supported in a slightly larger box of positive coordinates.
+Periodic Fourier expansion on a still larger box gives a sum of separated
+weights with total absolute coefficient sum $O_{w,B}((1+H/F)^{-B})$.
+Indeed two integrations by parts in each nonzero frequency suffice.
+To separate a product cutoff $rl\le z$ we can take $z$ half-integral.
+For a nontrivial cutoff $z\asymp X^u$, truncated Perron inversion at
+$c=1/\log X$ gives
+\[
+ \ind_{rl\le z}=\frac{1}{2\pi i}
+ \int_{c-iX^6}^{c+iX^6}\frac{(z/(rl))^s}{s}\,\dd s+O(X^{u-6}).
+\]
+Here $|\log(z/(rl))|\gg X^{-u}$. The integral costs $O(\log X)$ in
+absolute weights after separating $r^{-s}l^{-s}$, and the error is negligible
+even using the trivial estimate in the truncated Poisson sum.
+Two cutoffs give an interval. Thus \eqref{rs1} applies.
+
+For each dyadic $H$, multiply the brackets in \eqref{rs1} or \eqref{rs3} by
+\[
+ X^{u+O(\eps)+o(1)} (H/F)(1+H/F)^{-B}.
+\]
+With the factor $H/F$ included, every term before the decay factor is a
+nonnegative power of $H$ times a constant independent of $H$. It suffices
+to evaluate at $H=F$, where $T\asymp X^{1-t}$.
+The common first term and $M^{-1/2}$ have respective exponents
+\[
+ \frac{1+u+v}{4},\qquad \frac{u+v}{2}.
+\]
+Both are below $t$ for $v<R(u)$, since $A<2t$.
+The additional term $(HN_0)^{-1/4}$ gives $u-(u-t+v)/4<t$ for
+$v>a(u)$. The last terms give at most $\beta-(1-t)/2<t$.
+Taking $\eps$ small absorbs all logarithms and proves both bounds.
+\end{proof}
+
+\section{Counting prime divisors}
+We measure the contribution of a prime $p$ to the weighted logarithm
+of the interval by $\nu(p)\log p$. Higher powers will be handled separately.
+Put
+\[
+ s_0=2A/3=10/21,\qquad u_0=9t/8=27/56,\qquad u_1=(7t-1)/4=1/2.
+\]
+Thus $R(s_0)=s_0/2$ and $R(u_1)=a(u_1)$.
+
+\subsection{Primes up to the first cutoff}
+Fix $s'<s_0$ sufficiently close to $s_0$. We claim
+\begin{equation}\label{smallp}
+ \sum_{Y<p\le X^{s'}}\nu(p)\log p
+ \le (s'-t+o(1))Y\log X.
+\end{equation}
+Since $\nu\ge0$, we may enlarge the left side by using the von Mangoldt
+function $\Lambda$ on the same range of integers. Its main term follows
+from $\sum_{n\le z}\Lambda(n)/n=\log z+O(1)$. We bound the error on a
+dyadic interval $(P,2P]$, possibly cut at the ends, with $P\asymp X^u$,
+$t\le u\le s'$.
+
+Here is the needed instance of Heath-Brown's identity.
+Write $*$ for Dirichlet convolution, $\delta_1$ for its identity and
+$\ind$ for the constant function one. Let $B(n)=\mu(n)\ind_{n\le(2P)^{1/3}}$.
+Through $2P$ one has
+\[
+ \Lambda=\sum_{j=1}^3 (-1)^{j-1}\binom 3j
+       B^{*j}*\ind^{*(j-1)}*\log .
+\]
+Indeed $(\delta_1-B*\ind)^{*3}$ vanishes through $2P$ by its support.
+Expand the cube and use $\ind*\Lambda=\log$.
+
+Split each factor dyadically, keeping the restriction on the full product.
+The exponents of the sizes of the factors sum to $u+O(1/\log X)$.
+If a factor has exponent at least $u/2$, it carries weight one or a
+logarithm, since the factors of $B$ have exponent at most $u/3+o(1)$.
+Group the others into $r$ and use \eqref{I}, as $u/2<R(u)$.
+Otherwise the factors admit a split into two groups of exponents between
+$u/3$ and $2u/3$, up to $O(1/\log X)$. Take a single factor of exponent
+at least $u/3$ if available. If all are smaller, accumulate until first
+reaching $u/3$. The smaller group has exponent $v$ between $u/3$ and
+$u/2$, up to the same error. Since $s'<s_0<u_0$, we have
+$a(u)<u/3$ and $u/2<R(u)$ with fixed margins. Apply \eqref{II}.
+In either grouping the resulting products of variables range over a bounded
+number of dyadic intervals. Their coefficients are $X^{o(1)}$ by the
+divisor bound, and the original number of boxes is a fixed power of
+$\log X$. This proves \eqref{smallp}.
+
+\subsection{The Selberg upper bound}
+Partition $[s',\beta]$ into a fixed finite number of cells $[l,h]$ and
+consider $X^l<m\le X^h$. Choose $0<\rho<\min_{[l,h]}R(u)$, and put
+$z=X^{\rho/2}$. Let
+\[
+ G=\sum_{d\le z}\frac{\mu^2(d)}{\varphi(d)},\qquad
+ \frac{\lambda_d}{d}=\frac1G\sum_{\substack{j\le z\\d\mid j}}
+              \frac{\mu(j/d)\mu(j)}{\varphi(j)},\qquad
+ W(m)=\left(\sum_{d\mid m}\lambda_d\right)^2 .
+\]
+We have $G\ge\log z$ by grouping $\sum_{n\le z}1/n$ by the product
+of the distinct primes of $n$. The unrestricted reciprocal sum for a
+fixed squarefree product $d$ is $1/\varphi(d)$.
+Also $\lambda_1=1$, $\lambda_d=0$ unless $d$ is squarefree and $d\le z$,
+and $|\lambda_d|\le1$. In the last assertion the absolute value for a
+squarefree $d$ is
+\[
+ \frac{d}{G\varphi(d)}
+ \sum_{\substack{j\le z/d\\(j,d)=1}}\frac{\mu^2(j)}{\varphi(j)} .
+\]
+Multiplying $j$ by each divisor of $d$ gives distinct contributions to $G$
+and $\sum_{f\mid d}1/\varphi(f)=d/\varphi(d)$. By inversion,
+\begin{equation}\label{mean}
+ \sum_{d,f}\frac{\lambda_d\lambda_f}{[d,f]}
+ =\sum_{j\le z}\varphi(j)\left(\sum_{d:\,j\mid d}\lambda_d/d\right)^2
+ =1/G ,
+\end{equation}
+where $[d,f]$ denotes the least common multiple.
+
+On the cell, $W(m)$ majorizes the prime indicator since each prime
+in it exceeds $z$. In $\sum W(m)\nu(m)\log m$ we may replace $\nu(m)$
+by $Y/m$ with error $O(X^{t-\delta})$ for some $\delta>0$.
+Indeed expanding the square gives moduli $r=[d,f]\le X^\rho$,
+each with at most $X^{o(1)}$ pairs. Apply \eqref{I} dyadically to
+$m=rq$, splitting $\log m=\log r+\log q$.
+For real $1\le L<U$ we also have
+\begin{equation}\label{harmW}
+ \sum_{L<q\le U}\frac{W(q)}q
+ =\frac{\log(U/L)}G+O(z^2/L).
+\end{equation}
+For each modulus, the harmonic sum over its multiples is
+$\log(U/L)/r+O(1/L)$, so this follows from \eqref{mean}.
+An additional logarithm follows by partial summation.
+
+
+\subsection{Removing composites counted by the square}
+For $s_0<u<u_1$ one has
+\[
+ R(u)/2<a(u)<R(u)<u/2 .
+\]
+On a sufficiently short closed cell inside this range, choose a fixed
+interval $[d_1,d_2]$ strictly inside $(a(u),R(u))$ for all $u$ of the
+cell. Separate the cells at $u_0$. Let $j=3$ below $u_0$ and $j=2$
+above it. We take primes in $\mathcal P=\{p:X^{d_1}<p\le X^{d_2}\}$.
+For each $m$ in the cell,
+\begin{equation}\label{subtraction}
+ \ind_{m\ \mathrm{prime}}\le W(m)-
+ \sum_{\substack{pq=m\\p\in\mathcal P}}
+ \left(\frac{W(q)}j+\left(1-\frac1j\right)\ind_{q\ \mathrm{prime}}\right).
+\end{equation}
+Indeed $q>p>z$, so $W(q)=W(m)$. The number of possible $p$ is at
+most $j$, because $4a(u)>u$ throughout and $3a(u)\ge u$ for $u\ge u_0$.
+If $q$ is prime then the factorization is unique among those in the sum,
+as $p<\sqrt m<q$. In that case $W(m)=1$ and the deduction is one.
+For prime $m$ the sum is empty. These cases prove \eqref{subtraction}.
+
+Multiply \eqref{subtraction} by $\nu(m)\log m$ and sum. In both deductions
+we can again replace $\nu(pq)$ by $Y/(pq)$ at a power saving, now by
+\eqref{II} with $r=p$, since $W(q)\le\tau(q)^2=X^{o(1)}$, where $\tau$
+is the divisor function. The same argument handles $\log(pq)$ by splitting
+it between the two variables. The two applications of \eqref{II}, here
+and in \eqref{smallp}, serve different purposes.
+
+We give the cell calculation explicitly. Divide the weighted sum by
+$Y\log X$. The contribution from $W(m)$ on the right is
+\[
+ \frac{\log X}{G}\int_l^h u\,\dd u+o(1).
+\]
+For $p\in\mathcal P$ put $v=\log p/\log X$. The range of $q$ is
+$(X^{l-v},X^{h-v}]$, where $l-v>l/2>\rho$ with a fixed gap. Thus
+\eqref{harmW} with partial summation gives
+\[
+ \sum_{X^{l-v}<q\le X^{h-v}}\frac{W(q)}q
+           \frac{\log(pq)}{\log X}
+   =\frac{\log X}{G}\int_l^h u\,\dd u+o(1),
+\]
+uniformly in $p$. With the prime indicator in place of $W(q)$, the
+right side becomes $\int_l^h u/(u-v)\,\dd u+o(1)$ by Mertens' theorem.
+Summing against $1/p$ uses the limiting measure $\dd v/v$ on
+$[d_1,d_2]$, again by Mertens. Consequently the cell has upper bound
+\begin{equation}\label{cell}
+ \frac{\log X}{G}\left(1-\frac1j\log\frac{d_2}{d_1}\right)
+ \int_l^h u\,\dd u
+ -
+ \left(1-\frac1j\right)
+ \int_l^h\int_{d_1}^{d_2}\frac{u}{v(u-v)}\,\dd v\,\dd u+o(1).
+\end{equation}
+The coefficient in parentheses is positive, since $d_2/d_1<2$.
+We can therefore bound $\log X/G$ by $2/\rho$ \emph{after} combining
+the two terms involving $W$. Without a deduction the cell contributes
+at most $(2/\rho)\int_l^h u\,\dd u+o(1)$.
+
+\subsection{The coefficient}
+The primes $p\le Y$ including their powers contribute at most
+$tY\log X+O(Y)$. Indeed $\nu(m)=Y/m+O_w(1)$ by bounded variation,
+$\sum_{p\le Y}\log p/(p-1)=\log Y+O(1)$ and the accumulated error
+for all relevant powers is $O(\pi(Y)\log X)=O(Y)$. For $p>Y$ a
+multiple of $p^2$ in the interval has the form $np^2$ with
+$n\ll X/Y^2$. At most one such $p$ occurs for each $n$ by spacing,
+and $Y^3\gg X^{1+1/4}$. Their extra contribution is $o(Y\log X)$.
+
+Combine this with \eqref{smallp} and \eqref{cell}. Put
+\[
+ f(u)=\log\frac{R(u)}{a(u)},\qquad
+ g(u)=\log\frac{R(u)(u-a(u))}{a(u)(u-R(u))},
+ \qquad
+ j(u)=\begin{cases}3&u<u_0,\\2&u\ge u_0.\end{cases}
+\]
+The limsup of the normalized contribution of all powers of primes
+$p\le X^\beta$ is at most
+\begin{equation}\label{coeff}
+ C=s_0+\int_{s_0}^\beta\frac{2u}{R(u)}\,\dd u
+ -\int_{s_0}^{u_1}\left(
+      \frac{2u}{j(u)R(u)}f(u)+\left(1-\frac1{j(u)}\right)g(u)
+                          \right)\dd u .
+\end{equation}
+Indeed $g(u)$ is the integral of $u/(v(u-v))$ over $a(u)<v<R(u)$.
+For any fixed partition and positive margins take $X\to\infty$ first.
+On closed subintervals of $(s_0,u_1)$ separated at $u_0$, refine the
+mesh, taking $\rho$ just below $\min R$ and the inner interval endpoints
+just inside $\max a,\min R$ on each cell. These choices converge
+uniformly to the functions in \eqref{coeff}. The discarded neighborhoods
+of the boundary points can have arbitrarily small total length and use
+the bound without a deduction. All integrands stay bounded. Finally let
+$s'\uparrow s_0$. This proves the limsup assertion without any uniformity
+claim as the margins vanish.
+
+
+\step{A two-interval certificate.}
+Both $f$ and $g$ are nonnegative and convex on $[s_0,u_1]$. Indeed
+\[
+ f''=\frac1{(u-t)^2}-\frac1{(A-u)^2}\ge0,\qquad
+ g''=f''+\frac4{(2u-A)^2}-\frac4{(3t-2u)^2}\ge0 .
+\]
+On each interval $[l,h]$ in the table below, bound the increasing
+factor $2u/R(u)$ from below at $l$, then use the midpoint lower bound
+for the integral of a convex function. With $m=(l+h)/2$ the deduction
+is at least
+\[
+ B_j=\frac{h-l}j\left(\frac{2l}{A-l} f(m)+(j-1)g(m)\right).
+\]
+\begin{center}
+\begin{tabular}{@{}ccccr@{}}
+\toprule
+$[l,h]$ & $j$ & $\exp(f(m))$ & $\exp(g(m))$ & Lower bound for $10^9 B_j$\\
+\midrule
+$[10/21,27/56]$ & 3 & $79/51$ & $4345/2091$ & $6\,375\,427$\\
+$[27/56,1/2]$ & 2 & $25/21$ & $85/63$ & $9\,140\,657$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The expression before both deductions is
+\[
+ s_0+2A\log\frac{A-s_0}{A-\beta}-2(\beta-s_0)
+ <1.015473193.
+\]
+All these rational comparisons follow by putting $z=(r-1)/(r+1)$ for
+each logarithm with argument $r\ge1$ and using
+\[
+ 0\le\log r-2\sum_{i=0}^{3}\frac{z^{2i+1}}{2i+1}
+ \le\frac{2z^9}{9(1-z^2)} .
+\]
+The script \texttt{check\_constant.py} implements these comparisons
+using exact fractions. Even the rounded bounds give $C<0.999958$.
+The total weighted logarithm of the integers is $Y\log X+O(Y)$.
+A positive fraction of it therefore comes from primes above $X^\beta$.
+Each integer contributes $O_w(\log X)$, proving \cref{lp}.
+
+
+\section{Separation after changing denominators}
+For a rational $r$, let $\den r$ be its positive reduced denominator,
+$\den 0=1$, and $\htd(r)=\log\den r$. For $0<d\le X$ write
+$F_X(d)=d\log(\e X/d)$, with $F_X(0)=0$.
+
+Here and below, $X\le N<2X$. A representation $S$ at $N$ is a finite set
+of distinct integers at least $N$ with $s(S)=1$. For fixed $K>0$ assume
+\begin{equation}\label{len}
+ |S|\le(\e-1)N+K\log X,
+ \qquad B=S\cap[N,N^2].
+\end{equation}
+We call $B$ the core. The next proof adapts the separation argument of
+Davis and Codex \cite[Sections 2--3]{Davis} to \cref{lp}.
+
+\begin{proposition}\label[proposition]{sep}
+For two representations as in \eqref{len} at $N,N'=N+d\in[X,2X)$,
+with cores $B,B'$, there are constants $c,C,\delta>0$ such that
+\begin{align}
+ \htd(s(B)-s(B'))&\le C\big(F_X(d)+\sqrt X(\log X)^{3/2}\big)
+                          &&(0\le d\le X),\label{hi}\\
+ \htd(s(B)-s(B'))&\ge cF_X(d)
+                          &&(X^{3/7}\le d\le\delta X).\label{lo}
+\end{align}
+Here and below the estimates hold for all sufficiently large $X$.
+\end{proposition}
+
+\begin{proof}
+Let $M=N+|S|-1=\e N+O_K(\log X)$ and $J=[N,M]\cap\mathbb Z$.
+The charge identity is
+\begin{equation}\label{loss}
+ \sum_{n\in J\setminus S}\left(\frac1n-\frac1M\right)
+ +\sum_{n\in S\setminus J}\left(\frac1M-\frac1n\right)
+   =s(J)-1\ll_K\frac{\log X}{X}.
+\end{equation}
+Indeed the two differences have the same size and the harmonic sum
+is $\log((M+1)/N)+O(1/X)$. The summands are nonnegative. For $r$
+omissions the sum of their distances from $M$ is at least $r(r-1)/2$.
+The first sum is therefore at least $r(r-1)/(2M^2)$.
+This gives $|B\mathbin\triangle J|\ll_K\sqrt{X\log X}$.
+For $1\le W=o(X)$, each changed denominator outside $[M-W,M+W]$
+costs $\gg W/X^2$, so
+\begin{equation}\label{off}
+ \#\{n\in B\mathbin\triangle J: |n-M|>W\}
+        \ll_K X\log X/W.
+\end{equation}
+
+\step{Upper bound.}
+The product of the edited denominators in the two cores and comparison
+intervals has logarithm $O_K(\sqrt X(\log X)^{3/2})$, since each denominator
+is at most $4X^2$. Apart from these changes one only needs the endpoint
+intervals in $J\mathbin\triangle J'$. Their lengths are $O_K(d+\log X)$.
+For $1\le m\le v$,
+\[
+ \lcm(v-m+1,\ldots,v)\mid
+ \binom vm\,\lcm(1,\ldots,m).
+\]
+Indeed for each prime power the interval contains at least as many
+multiples as $[1,m]$, and powers above $m$ that occur contribute one
+extra multiple each. Taking logarithms, the bound for an interval of
+length $m$ below $7X$ is $O(m\log(7\e X/m))$ by the binomial bound
+and Chebyshev's estimate. This proves \eqref{hi}, absorbing the
+$O_K(\log X)$ changes in the lengths into the edit term.
+
+\step{Shorter distances.}
+Fix $1/2<\sigma<\omega<\beta$ with $1-t<\omega$. Take $W=X^\omega$
+and first suppose $X^t\le d\le X^\sigma$.
+The lower difference is $[N,N')$ and the upper difference lies between
+$M$ and $M'$, with $M'-M=\e d+O_K(\log X)$. Both upper bands and
+the upper difference lie in one interval of length $O(W)<X^\beta$.
+Use disjoint complete intervals of length $X^t$ inside the lower
+difference, using the real half-open interval $(N-1,N'-1]$ to represent
+its integers. They cover at least half of its length.
+By \cref{lp} there are $\gg d$ lower integers having a prime factor
+$p>X^\beta$. The primes are distinct since $d<X^\beta$.
+
+Discard every such prime dividing any edit of either core outside its
+own band. Each edited integer is at most $4X^2$ and removes $O(1)$
+of these primes. By \eqref{off} the loss is $O_K(X^{1-\omega}\log X)=o(d)$.
+For each remaining $p$ the difference $s(B)-s(B')$ has a lower term
+$1/(pi)$ and at most one other term divisible in the denominator by $p$,
+of the form $\pm1/(pj)$ in the upper interval. Both denominators are
+$O(X)$ and distinct, so $i\ne j$ and $i+j<p$ for large $X$ because
+$p^2/X\to\infty$. Thus the residue of $p(s(B)-s(B'))$ is
+$1/i$ or $1/i\pm1/j$, nonzero modulo $p$. Each prime survives in the
+reduced denominator. The resulting $\gg d\log X$ proves \eqref{lo} here.
+
+\step{Longer distances.}
+For $X^\sigma<d\le\delta X$ we use the argument of \cite{Branch}.
+Take $\delta$ small so that $J,J'$ overlap. The upper difference has
+length less than $4d$. The product $P$ of primes greater than $4d$
+dividing some integer in $[N,N')$ satisfies
+\[
+ \log P\ge\log\binom{N+d-1}{d}-O(\pi(4d)\log X)
+ \ge d\log(X/d)-O_\sigma(d).
+\]
+The factorial valuation formula bounds the contribution of each smaller
+prime to the binomial logarithm by $\log(2X)$. For larger primes
+$(4d)^2>2X$, so they occur to exponent one at most. We used
+$\log d\ge\sigma\log X$ in the last estimate.
+Decreasing $\delta$ gives $\log P\gg F_X(d)$.
+Discard all primes dividing any core edit, now at logarithmic cost
+$O_K(\sqrt X(\log X)^{3/2})=o(d)$. As before each remaining prime has
+just one lower multiple, at most one upper multiple and a nonzero residue.
+This proves \eqref{lo}.
+\end{proof}
+
+
+\section{Two large denominators}
+Here $b=N+h(N)-1=\e N+O(1)$, $x=N-1$ and $H=H_b-H_x$.
+We use the perturbation argument of Soriano and Codex
+\cite[Sections 2--4]{Soriano}. Their effective lemma has a stronger
+constant. The qualitative version below follows directly from the earlier
+linear-form estimates of Yuan and Gao, without the additional congruences
+needed for an explicit threshold.
+
+\begin{lemma}\label[lemma]{perturb}
+For all sufficiently large $N$ and every positive integer $y$,
+\[
+ \htd(H+1/y)>0.001 b .
+\]
+\end{lemma}
+\begin{proof}
+First $\htd(H)=(1+o(1))b$. To see the lower bound fix $\eps>0$
+small. For every prime $\eps b<p\le b$ one has $p^2>b$ when $b$ is large,
+and
+\[
+ pH\equiv H_{\floor{b/p}}-H_{\floor{x/p}}\pmod p.
+\]
+There is a multiple of $p$ in $(x,b]$, since $x<b/2$ and the last
+multiple is either $p>b/2$ or greater than $b-p\ge b/2$.
+The differences on the right are from a fixed finite set of positive
+rationals, so their residues are nonzero for all such primes once
+$b$ is large. Apply the prime number theorem and let $\eps$ decrease
+to zero. The upper bound follows from $\log\lcm(1,\ldots,b)\sim b$.
+
+We state precisely the input from Yuan and Gao \cite[displays (2)--(3)]{YG}.
+With $a=\floor{b/7}$ and $D=\lcm(1,\ldots,3a)$, for all sufficiently
+large $b$ they construct integers $Q,G$ with $G>0$ and a rational $P$
+such that
+\begin{gather*}
+ G\mid Q,\quad DP/G\in\mathbb Z,\quad
+ \e^{-0.34a}<I=QH_b-P<\e^{-0.32a},\\
+ |Q|<\e^{6.55a},\qquad \log G>2.70a,\qquad \log D<3.01a.
+\end{gather*}
+Since $x\le3a$ for large $N$, $D H_x$ is integral. Consequently
+\[
+ U=DQ/G,\quad V=(DP-QD H_x)/G
+\]
+are integers and
+\[
+ 0<\xi=UH-V=DI/G<\e^{-0.01a},\qquad |U|/\xi<\e^{6.89a}.
+\]
+Put $L=\den(H+1/y)$. If $\log L\le0.001b$, then
+$\den H\le Ly$ gives $\log y\ge(0.999-o(1))b$. It follows that
+$|U|/(y\xi)=o(1)$ since $6.89/7<0.999$. The integer
+\[
+ L(\xi+U/y)=UL(H+1/y)-VL
+\]
+is therefore strictly between zero and $2L\e^{-0.01a}<1$ for large $b$,
+as $0.01/7>0.001$. This is impossible.
+\end{proof}
+
+\clearpage
+
+\section{Proof of the exceptional-set bound}
+\begin{proof}[Proof of \cref{main}]
+Work in a dyadic interval $X\le N<2X$. At each start counted by the theorem
+fix a representation $S$ of size at most $h(N)+2$. Write $B=S\cap[N,N^2]$
+and $q=|S\setminus B|$. The bound \eqref{len} holds, for example with $K=1$
+for large $X$. Since $|S|=h(N)+O(1)$, the right side of \eqref{loss}
+is now $O(1/X)$, so $B$ differs from $[N,b]\cap\mathbb Z$ in $O(\sqrt X)$
+terms. This accounts for the at most two positions between $b$ and $M$.
+
+\step{Three or more terms above $N^2$.}
+Discard any three. The remaining at most $h(N)-1$ terms have sum at least
+$1-3/N^2$, hence
+\[
+ 1-3/N^2\le H_{b-1}-H_{N-1}<1.
+\]
+As in \cite[Section 4]{Davis}, the midpoint integral for each reciprocal
+has error $O(X^{-3})$. Summing gives
+$\log((2b-1)/(2N-1))=1+O(X^{-2})$, whence
+$|2b-1-\e(2N-1)|\ll 1/X$.
+Two such starts separated by $d>0$ satisfy $\|d\e\|\ll1/X$, where
+$\|\cdot\|$ is distance to the nearest integer.
+Euler's continued fraction for $\e$ \cite{Cohn} has partial quotients
+$O(j+1)$ at index $j$. If $q_j\le d<q_{j+1}$ are consecutive convergent
+denominators, then
+\[
+ \|d\e\|\ge\|q_j\e\|>1/(q_j+q_{j+1})\gg1/(d\log(2d)).
+\]
+Here $j=O(\log(2d))$ by Fibonacci growth.
+The starts have spacing $\gg X/\log X$, giving $O(\log X)$ in this
+dyadic interval.
+
+\step{At most two terms above $N^2$.}
+The rational $H-s(B)$ is a signed sum of $O(\sqrt X)$ reciprocals
+with denominators at most $4X^2$. Its logarithmic denominator is therefore
+$O(\sqrt X\log X)$. For $q=0$ this contradicts $\htd(H)\sim b$, since
+$s(B)=1$. For $q=1$ or $2$ let $y$ be the largest denominator.
+We have
+\[
+ H+1/y=1+(H-s(B))-
+ \begin{cases}0&q=1,\\1/z&q=2,\end{cases}
+\]
+where $z$ denotes the other term's denominator if $q=2$.
+By \cref{perturb}, $q=1$ is impossible, and for $q=2$,
+\[
+ \log y\ge\log z>0.001 b-O(\sqrt X\log X)\ge0.0005 b
+\]
+once $X$ is large. In particular $|s(B)-1|\le 2\e^{-0.0005X}$.
+
+Take a sufficiently small fixed $\delta'>0$ with $\delta'\le\delta$ in
+\cref{sep} and $C\delta'\log(\e/\delta')<0.0002$ for the constant in
+\eqref{hi}. Divide $[X,2X)$ into a bounded number of intervals of length
+at most $\delta'X$. Two starts of this last kind in the same interval have
+$|s(B)-s(B')|\le4\e^{-0.0005X}$, whereas \eqref{hi} bounds the logarithmic
+denominator by $0.0003X$ for large $X$. A nonzero rational cannot meet
+both estimates. The core sums agree, so \eqref{lo} forces the starts to be
+less than $X^{3/7}$ apart. The count per dyadic interval is
+$O(X^{3/7}+\log X)=O(X^{3/7})$. Summing the geometric series proves
+the theorem.
+\end{proof}
+
+\clearpage
+\section{A consequence for any fixed excess}
+We record the height restriction supplied by the same separation estimate.
+The argument uses the grouping method of \cite{Branch,Davis}.
+For a fixed integer $r\ge2$ put
+\[
+ E_0=\sqrt X\log X,\qquad L_0=X^{3/7}\log X.
+\]
+\begin{theorem}\label{fixed}
+There exists $K_r>0$ such that the number of $N\in[X,2X)$ admitting
+a representation $S$ of length at most $h(N)+r$ with
+\begin{equation}\label{avoid}
+ \text{no }y\in S\text{ satisfying }\quad L_0\le\log y\le K_r E_0
+\end{equation}
+is $O_r(X^{3/7}(\log X)^{r-2})$.
+\end{theorem}
+\begin{proof}
+Choose one such representation for each of these starts.
+The proof of \cref{main} with $r+1$ terms deleted shows that only
+$O_r(\log X)$ starts can have more than $r$ terms above $N^2$.
+For the others, $\htd(H-s(B))=O_r(E_0)$ by \eqref{loss},
+and in \eqref{hi} we may replace the edit term by $E_0$, enlarging $C$
+in terms of $r$. As in Section~6, $q=0$ contradicts $\htd(H)\sim b$ and $q=1$ contradicts
+\cref{perturb}. Write the denominators above $N^2$ in decreasing order as $y_1,\ldots,y_q$,
+$2\le q\le r$. Taking $y=y_1$ gives
+\[
+ 0.001b<\htd(H+1/y_1)\le O_r(E_0)+(q-1)\log y_2 .
+\]
+In particular $\log y_1\ge\log y_2\ge c_r X$ for some fixed $c_r>0$.
+
+Call terms with $\log y>K_rE_0$ large. For each such term round
+$\min(X,\log y)$ down to a power of two, its weight. Record their weights
+in decreasing order. There are $O_r((\log X)^{r-2})$ lists, since the
+two largest weights each have $O_r(1)$ choices. All other tail terms,
+called small, have logarithms below $L_0$ by \eqref{avoid}.
+Fix a list and split the weights into consecutive groups, starting a
+new group at each drop by a factor greater than $M_0$, a large constant
+depending only on $r$. In a group of minimum weight $w$ and maximum $v$
+one has $v/w\le M_0^{r-1}$. Every lower group has maximum weight
+less than $w/M_0$. A capped logarithm cannot belong to a lower group,
+so all those logarithms are less than $2w/M_0$.
+
+Process the groups in order, beginning with the largest. Before processing
+a group of maximum $v$, we work in a piece of diameter $D_0$ such that
+$F_X(D_0)\ll_r v$, on which the reciprocal sums of the higher groups
+are each constant. Initially this holds since $F_X(X)=X$ and the first
+weight is $\gg_r X$. Split this piece into subintervals of length at most
+$d_0$ given by $F_X(d_0)=w/M_0$. Take $M_0$ large enough that
+$d_0\le\delta X$ for \eqref{lo}. Only $O_r(1)$ subintervals are needed,
+since for $D_0=\lambda d_0\ge d_0$,
+\[
+ \frac{F_X(D_0)}{F_X(d_0)}
+ =\lambda\,\frac{\log(\e X/D_0)}{\log(\e X/D_0)+\log\lambda}
+ \ge\frac{\lambda}{1+\log\lambda}
+\]
+and the ratio on the left is bounded in terms of $r,M_0$.
+
+For two starts in one subinterval the difference of the current group
+sums has absolute value at most $2r\e^{-w}$. Subtracting the representations
+and cancelling the higher groups, its logarithmic denominator is at most
+\[
+ C(w/M_0+E_0)+4rw/M_0+2rL_0<w/2.
+\]
+Indeed choose $M_0$ sufficiently large first, then $K_r$ sufficiently
+large, using $w>K_rE_0/2$ for large $X$. Hence the two group sums agree.
+Writing $v'$ for the maximum of the next group, or zero at the end,
+the remaining lower terms now give
+\[
+ \htd(s(B)-s(B'))\le 4rv'+2rL_0.
+\]
+For $d\ge X^{3/7}$ apply \eqref{lo}. For smaller $d$ use
+$F_X(d)\le F_X(X^{3/7})\ll L_0$. In either case $F_X(d)\ll_r v'+L_0$.
+With another group left this gives the required diameter bound for it.
+After the last group this implies $d\ll_r X^{3/7}$ since
+$F_X(cX^{3/7})\sim (4c/7)L_0$ for fixed $c>0$.
+There are $O_r(1)$ final pieces per list, giving the asserted count.
+\end{proof}
+
+\step{What remains.}
+The comparison does not exclude isolated starts. At length $h+3$
+there can also be three terms above $N^2$ after the near-crossing case
+is removed. The perturbation estimate forces two exponentially large
+denominators. The third can still affect the comparison between core sums
+in the range singled out by \cref{fixed}.
+
+\clearpage
+\section*{Verification notes}
+The proof uses two outside estimates in a substantial way. Theorem 1 and
+Theorem 3 of \cite{RS} supply the exponential sums in \eqref{rs1}
+and \eqref{rs3}. The linear form in displays (2) and (3) of \cite{YG}
+is used in \cref{perturb}. The prime-factor estimate and \cref{sep}
+are independent of this latter input. Only the conclusions concerning
+the two large denominators and their applications use it.
+
+The repository contains two standalone Python programs.
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=4pt]
+ \item \texttt{check\_constant.py} verifies the inequalities in the
+ two-interval certificate for \eqref{coeff} with rational arithmetic.
+ The analytic justification is in Section~3.4.
+ \item \texttt{finite\_checks.py} tests the Selberg identity, the
+ composite subtraction in \eqref{subtraction}, the interval lcm bound
+ and the two possible residue signs. In particular, it checks
+ $4\,696\,500$ cases of \eqref{subtraction}, including $55\,394$ with
+ multiple eligible divisors. These finite checks are supplementary.
+\end{itemize}
+
+\medskip
+\noindent\phantomsection\label{credit}\textbf{Contributions and AI use.}
+Juan Camilo Osorio Oviedo commissioned this investigation and authorized
+the submission. OpenAI Codex developed the mathematical argument,
+manuscript and code. Separate AI agents reviewed the arguments
+adversarially. The cited recent preprints are mathematical inputs.
+The result has not undergone human peer review or verification in a proof
+assistant.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Branch}
+J. Branch with OpenAI Codex,
+\href{https://github.com/oakplank/mathematics/blob/2ac71b59ffddd11fa4a8f5f0aeefa2cf9b39be32/erdos/295/typical-excess.md}{\emph{The typical excess in Erd\H os problem 295}},
+28 November 2026, revision \texttt{2ac71b5}.
+
+\bibitem{Cohn}
+H. Cohn,
+\href{https://arxiv.org/abs/math/0601660}{\emph{A short proof of the simple continued fraction expansion of $\e$}},
+arXiv:math/0601660.
+
+\bibitem{Davis}
+C. Davis with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/0f68c661018a35056d4789f3af45be8bfa3464df/results/erdos-295-unit-fraction-length/short-intervals.md}{\emph{A short-interval bound for the first two possible lengths in Erd\H os 295}},
+12 December 2026, revision \texttt{0f68c66}.
+
+\bibitem{EG}
+P. Erd\H os and R. L. Graham,
+\href{https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=31}{\emph{Old and New Problems and Results in Combinatorial Number Theory}},
+Monographies de L'Enseignement Math\'ematique \textbf{28} (1980).
+See also \href{https://erdosproblemaday.com/problem/295}{problem 295}.
+
+\bibitem{RS}
+O. Robert and P. Sargos,
+\href{https://doi.org/10.1515/CRELLE.2006.012}{\emph{Three-dimensional exponential sums with monomials}},
+J. reine angew. Math. \textbf{591} (2006), 1--20.
+\href{https://perso.univ-st-etienne.fr/rool6510/robert-2006-crelle.pdf}{Author's copy}.
+
+\bibitem{Soriano}
+J. Soriano with OpenAI Codex,
+\href{https://github.com/juankysoriano/erdos-295-crossing/blob/669c60fac9e1e7bfc6d9dd7a38411740debeae72/paper/crossing.pdf}{\emph{The first harmonic crossing in short Egyptian fractions}},
+20 December 2026, revision \texttt{669c60f}.
+
+\bibitem{YG}
+A. Yuan and Q. Gao,
+\href{https://github.com/AOZHIER/erdos-288-log-bounds/blob/2af1d229dc9353fd72b760e8e4c71d72b485d28a/manuscript/singleton-linear-form.md}{\emph{Finiteness for one extra reciprocal and exponential separation of harmonic intervals}}
+(in Chinese, title translated), 19 December 2026, revision \texttt{2af1d22}.
+See also the \href{https://doi.org/10.5281/zenodo.25630013}{25 December version}.
+\end{thebibliography}
+\end{document}

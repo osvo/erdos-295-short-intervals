@@ -1,0 +1,9 @@
+k=3: midpoint ratios 79/51, 4345/2091
+deduction 3 >= 6375427 / 10^9
+k=2: midpoint ratios 25/21, 85/63
+deduction 2 >= 9140657 / 10^9
+before deductions < 1015473193 / 10^9
+coefficient < 999957107 / 10^9
+Selberg quadratic identities through z = 48
+subtraction tests, multiple eligible divisors, prime quotient terms: 4696500 55394 98982
+endpoint lcm tests, signed residue tests: 9000 295988
